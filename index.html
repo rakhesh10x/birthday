@@ -7,7 +7,7 @@
     <style>
         :root {
             --bg-color: #080811;
-            --terminal-bg: rgba(15, 15, 28, 0.88);
+            --terminal-bg: rgba(15, 15, 28, 0.92);
             --neon-pink: #ff007f;
             --neon-cyan: #00f3ff;
             --neon-gold: #ffd700;
@@ -45,7 +45,7 @@
             width: 100vw;
             height: 100vh;
             z-index: 1;
-            opacity: 0.35;
+            opacity: 0.3;
             pointer-events: none;
         }
 
@@ -58,16 +58,16 @@
             margin: 20px auto;
             background: var(--terminal-bg);
             border: 2px solid var(--neon-cyan);
-            border-radius: 12px;
-            box-shadow: 0 0 25px rgba(0, 243, 255, 0.3), inset 0 0 15px rgba(0, 243, 255, 0.1);
-            backdrop-filter: blur(10px);
+            border-radius: 14px;
+            box-shadow: 0 0 30px rgba(0, 243, 255, 0.3), inset 0 0 15px rgba(0, 243, 255, 0.1);
+            backdrop-filter: blur(12px);
             overflow: hidden;
             transition: all 0.3s ease;
         }
 
-        /* Terminal Window Header */
+        /* Terminal Header */
         .terminal-header {
-            background: rgba(255, 255, 255, 0.05);
+            background: rgba(255, 255, 255, 0.06);
             padding: 12px 16px;
             display: flex;
             align-items: center;
@@ -95,23 +95,22 @@
             color: var(--neon-cyan);
             letter-spacing: 1px;
             font-weight: bold;
-            text-align: center;
         }
 
-        /* Terminal Body Content */
+        /* Terminal Body */
         .terminal-body {
             padding: 20px;
             font-size: 0.92rem;
             line-height: 1.6;
-            max-height: 80vh;
+            max-height: 82vh;
             overflow-y: auto;
         }
 
-        /* Start Overlay Button */
+        /* Start Overlay */
         #start-overlay {
             position: fixed;
             top: 0; left: 0; width: 100vw; height: 100vh;
-            background: rgba(8, 8, 17, 0.95);
+            background: rgba(8, 8, 17, 0.96);
             z-index: 100;
             display: flex;
             flex-direction: column;
@@ -131,7 +130,7 @@
             border: none;
             border-radius: 30px;
             cursor: pointer;
-            box-shadow: 0 0 20px var(--neon-pink);
+            box-shadow: 0 0 25px var(--neon-pink);
             animation: pulse 1.8s infinite;
             margin-top: 25px;
         }
@@ -142,7 +141,7 @@
             100% { transform: scale(1); box-shadow: 0 0 15px var(--neon-pink); }
         }
 
-        /* Progress Bar Styling */
+        /* Progress Bars */
         .progress-wrapper {
             margin: 12px 0;
         }
@@ -175,7 +174,7 @@
             display: flex;
             justify-content: space-between;
             margin: 8px 0;
-            padding: 6px 10px;
+            padding: 8px 12px;
             background: rgba(255, 255, 255, 0.03);
             border-left: 3px solid var(--neon-green);
             border-radius: 4px;
@@ -206,7 +205,7 @@
             100% { opacity: 1; transform: scale(1.15); color: #ff4500; }
         }
 
-        .blow-btn {
+        .action-btn {
             background: linear-gradient(135deg, var(--neon-gold), #ff8c00);
             color: #000;
             font-family: var(--font-mono);
@@ -216,10 +215,13 @@
             border: none;
             border-radius: 25px;
             cursor: pointer;
-            box-shadow: 0 0 15px var(--neon-gold);
+            box-shadow: 0 0 18px var(--neon-gold);
             margin: 15px auto 5px;
             display: block;
+            transition: all 0.2s;
         }
+
+        .action-btn:active { transform: scale(0.95); }
 
         /* Birthday Card Frame */
         .card-frame {
@@ -244,6 +246,119 @@
             color: #ffffff;
             font-size: 0.95rem;
             line-height: 1.8;
+        }
+
+        /* Emotional Message Banner */
+        .emotional-box {
+            border: 2px dashed var(--neon-pink);
+            border-radius: 12px;
+            padding: 16px;
+            background: rgba(255, 0, 127, 0.08);
+            margin: 20px 0;
+            text-align: center;
+            color: var(--neon-pink);
+            font-size: 1rem;
+            line-height: 1.6;
+            box-shadow: 0 0 15px rgba(255, 0, 127, 0.3);
+        }
+
+        /* Interactive Virtual Cake & Knife Section */
+        .cutting-stage {
+            position: relative;
+            text-align: center;
+            margin: 25px 0;
+            padding: 20px 10px;
+            background: rgba(0, 0, 0, 0.4);
+            border-radius: 16px;
+            border: 1px solid rgba(0, 243, 255, 0.3);
+        }
+
+        .cake-visual-wrapper {
+            position: relative;
+            width: 220px;
+            height: 160px;
+            margin: 0 auto 15px;
+            cursor: pointer;
+        }
+
+        .main-cake {
+            font-size: 5rem;
+            line-height: 1;
+            position: absolute;
+            top: 15px;
+            left: 50%;
+            transform: translateX(-50%);
+            transition: all 0.5s ease;
+        }
+
+        .cake-slice {
+            font-size: 3.8rem;
+            position: absolute;
+            top: 25px;
+            right: 15px;
+            opacity: 0;
+            transform: scale(0.5) translate(0, 0);
+            transition: all 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .knife-icon {
+            font-size: 3.2rem;
+            position: absolute;
+            top: -10px;
+            right: 20px;
+            transform: rotate(-35deg);
+            animation: floatKnife 1.5s infinite alternate ease-in-out;
+            filter: drop-shadow(0 0 10px var(--neon-cyan));
+            transition: all 0.4s ease;
+        }
+
+        @keyframes floatKnife {
+            0% { transform: translateY(0px) rotate(-35deg); }
+            100% { transform: translateY(12px) rotate(-45deg); }
+        }
+
+        /* Rakesh Reveal Badge */
+        .rakesh-reveal-card {
+            display: none;
+            margin-top: 20px;
+            padding: 20px;
+            background: linear-gradient(135deg, rgba(0, 243, 255, 0.15), rgba(189, 0, 255, 0.15));
+            border: 2px solid var(--neon-cyan);
+            border-radius: 16px;
+            text-align: center;
+            box-shadow: 0 0 25px rgba(0, 243, 255, 0.4);
+            animation: bounceIn 0.8s ease forwards;
+        }
+
+        @keyframes bounceIn {
+            0% { opacity: 0; transform: scale(0.7); }
+            70% { transform: scale(1.05); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+
+        .rakesh-avatar {
+            font-size: 4rem;
+            margin-bottom: 8px;
+            animation: heartPulse 1.2s infinite alternate;
+        }
+
+        @keyframes heartPulse {
+            0% { transform: scale(1); }
+            100% { transform: scale(1.12); }
+        }
+
+        .rakesh-name {
+            font-size: 1.4rem;
+            font-weight: bold;
+            color: var(--neon-gold);
+            text-shadow: 0 0 12px var(--neon-gold);
+            margin-bottom: 6px;
+        }
+
+        .rakesh-message {
+            font-size: 0.95rem;
+            line-height: 1.6;
+            color: var(--text-white);
         }
 
         /* Final Banner */
@@ -280,7 +395,7 @@
     <canvas id="matrix-canvas"></canvas>
     <canvas id="confetti-canvas"></canvas>
 
-    <!-- Tap to Start Overlay (Resolves Web Audio Policy) -->
+    <!-- Tap to Start Overlay -->
     <div id="start-overlay">
         <h1 style="color: var(--neon-cyan); font-size: 1.6rem; margin-bottom: 10px; text-shadow: 0 0 15px var(--neon-cyan);">
             ⚡ NEURAL SURPRISE GATEWAY ⚡
@@ -306,7 +421,7 @@
         </div>
 
         <div class="terminal-body" id="terminal-content">
-            <!-- Dynamic Terminal Content Appears Here -->
+            <!-- Dynamic Content Appears Here -->
         </div>
     </div>
 
@@ -322,7 +437,7 @@
             height = matrixCanvas.height = window.innerHeight;
         });
 
-        const chars = "01CHANDANA01HAPPY01BIRTHDAY01✨🎂🎉💖⭐";
+        const chars = "01CHANDANA01RAKESH01HAPPY01BIRTHDAY01✨🎂🎉💖⭐";
         const fontSize = 14;
         const columns = Math.floor(width / fontSize);
         const drops = Array(columns).fill(1);
@@ -344,7 +459,7 @@
         }
         setInterval(drawMatrix, 40);
 
-        // Web Audio Synthesizer (Happy Birthday Tune)
+        // Web Audio Synthesizer (Happy Birthday Tune & Slice Sound)
         let audioCtx;
         function playTune() {
             try {
@@ -373,12 +488,29 @@
             } catch(e) { console.log(e); }
         }
 
-        // Terminal Controller & Steps
+        function playSliceSound() {
+            try {
+                if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(600, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(1200, audioCtx.currentTime + 0.3);
+                gain.gain.setValueAtTime(0.3, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.3);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.3);
+            } catch(e){}
+        }
+
+        // Terminal Controller
         const term = document.getElementById('terminal-content');
 
         function sleep(ms) { return new Promise(resolve => setTimeout(resolve, ms)); }
 
-        async function typeText(text, color = 'var(--text-white)', delay = 25) {
+        async function typeText(text, color = 'var(--text-white)', delay = 22) {
             const p = document.createElement('div');
             p.style.color = color;
             p.style.marginBottom = '6px';
@@ -391,7 +523,7 @@
             }
         }
 
-        async function runProgressBar(label, duration = 1800) {
+        async function runProgressBar(label, duration = 1600) {
             const wrapper = document.createElement('div');
             wrapper.className = 'progress-wrapper';
             wrapper.innerHTML = `
@@ -424,14 +556,14 @@
             await typeText(">> [SYS_INIT] Connecting to Secure Neural Gateway...", "var(--neon-cyan)");
             await typeText(">> [SYS_INIT] Bypassing boring reality protocols...", "var(--neon-cyan)");
             await typeText(">> [SYS_INIT] Loading target profile...", "var(--neon-cyan)");
-            await sleep(400);
+            await sleep(300);
 
             await typeText("\n>> TARGET DETECTED: CHANDANA", "var(--neon-gold)");
-            await sleep(400);
+            await sleep(300);
 
-            await runProgressBar("Scanning memories...", 1600);
-            await runProgressBar("Checking friendship status...", 1400);
-            await runProgressBar("Verifying birthday...", 1800);
+            await runProgressBar("Scanning memories...", 1400);
+            await runProgressBar("Checking friendship status...", 1200);
+            await runProgressBar("Verifying birthday...", 1500);
 
             await sleep(300);
             term.innerHTML += `<div style="margin: 15px 0 8px; font-weight: bold; color: var(--neon-cyan);">[ ANALYSIS REPORT & VERDICTS ]</div>`;
@@ -449,12 +581,12 @@
                 item.innerHTML = `<span class="verdict-check">${v.title}</span><span class="verdict-status">${v.status}</span>`;
                 term.appendChild(item);
                 term.scrollTop = term.scrollHeight;
-                await sleep(400);
+                await sleep(350);
             }
 
-            await sleep(800);
+            await sleep(600);
             await typeText("\n>> ALL CHECKS PASSED! UNLOCKING SPECIAL PAYLOAD...", "var(--neon-green)");
-            await sleep(1000);
+            await sleep(800);
 
             showCakeScene();
         }
@@ -479,7 +611,7 @@
             term.appendChild(cakeBox);
 
             const blowBtn = document.createElement('button');
-            blowBtn.className = 'blow-btn';
+            blowBtn.className = 'action-btn';
             blowBtn.innerText = '💨 Tap to Blow Out Candles!';
             blowBtn.onclick = () => blowOutCandles(blowBtn);
             term.appendChild(blowBtn);
@@ -494,15 +626,16 @@
             });
 
             setTimeout(() => {
-                showFinalMessageCard();
-            }, 1200);
+                showFinalCardAndEmotionalScene();
+            }, 1000);
         }
 
-        function showFinalMessageCard() {
+        function showFinalCardAndEmotionalScene() {
             term.innerHTML = '';
             playTune();
             launchConfetti();
 
+            // Card Frame
             const card = document.createElement('div');
             card.className = 'card-frame';
             card.innerHTML = `
@@ -518,11 +651,87 @@
             `;
             term.appendChild(card);
 
+            // Emotional Message Requested by User
+            const emoMsg = document.createElement('div');
+            emoMsg.className = 'emotional-box';
+            emoMsg.innerHTML = `
+                💖 <strong>"I might not be beside you to make you cut the cake, but I can make you virtually cut the cake!"</strong> 🎂🔪
+            `;
+            term.appendChild(emoMsg);
+
+            // Interactive Virtual Cake Cutting Ceremony Stage
+            const cuttingStage = document.createElement('div');
+            cuttingStage.className = 'cutting-stage';
+            cuttingStage.innerHTML = `
+                <div style="color: var(--neon-gold); font-weight: bold; margin-bottom: 12px; font-size: 1rem;">
+                    🎂 TAP THE KNIFE BELOW TO CUT THE CAKE! 🔪
+                </div>
+
+                <div class="cake-visual-wrapper" id="cake-touch-area" onclick="performVirtualCut()">
+                    <div class="main-cake" id="whole-cake">🎂</div>
+                    <div class="cake-slice" id="slice-piece">🍰</div>
+                    <div class="knife-icon" id="virtual-knife">🔪</div>
+                </div>
+
+                <button class="action-btn" id="cut-action-btn" onclick="performVirtualCut()">
+                    🔪 Cut The Cake Now!
+                </button>
+
+                <!-- Rakesh Reveal Card -->
+                <div class="rakesh-reveal-card" id="rakesh-card">
+                    <div class="rakesh-avatar">👦💖✨</div>
+                    <div class="rakesh-name">RAKESH</div>
+                    <div class="rakesh-message">
+                        "Even though distance keeps us apart today, I'm right here with you in spirit feeding you this first slice! 🍰<br><br>
+                        <strong>Happy Birthday, Chandana! You deserve all the happiness in the world! ❤️</strong>"
+                    </div>
+                </div>
+            `;
+
+            term.appendChild(cuttingStage);
+
             const banner = document.createElement('div');
             banner.className = 'final-banner';
             banner.innerText = 'SYSTEM STATUS: FRIENDSHIP FOREVER ❤️';
             term.appendChild(banner);
+
             term.scrollTop = term.scrollHeight;
+        }
+
+        let isCut = false;
+        function performVirtualCut() {
+            if (isCut) return;
+            isCut = true;
+
+            playSliceSound();
+            launchConfetti();
+
+            const knife = document.getElementById('virtual-knife');
+            const slice = document.getElementById('slice-piece');
+            const cake  = document.getElementById('whole-cake');
+            const btn   = document.getElementById('cut-action-btn');
+            const rakeshCard = document.getElementById('rakesh-card');
+
+            btn.style.display = 'none';
+
+            // Animated knife cut gesture
+            knife.style.transform = 'translate(-60px, 60px) rotate(-60deg)';
+            
+            setTimeout(() => {
+                knife.style.opacity = '0';
+                cake.style.transform = 'translateX(-70%) scale(0.9)';
+                
+                // Cake slice slides out
+                slice.style.opacity = '1';
+                slice.style.transform = 'scale(1.1) translate(40px, -10px)';
+
+                // Reveal Rakesh
+                setTimeout(() => {
+                    rakeshCard.style.display = 'block';
+                    term.scrollTop = term.scrollHeight;
+                }, 600);
+
+            }, 400);
         }
 
         // Canvas Confetti
@@ -532,7 +741,7 @@
             cCanvas.width = window.innerWidth;
             cCanvas.height = window.innerHeight;
 
-            const particles = Array.from({length: 80}, () => ({
+            const particles = Array.from({length: 90}, () => ({
                 x: Math.random() * cCanvas.width,
                 y: Math.random() * cCanvas.height - cCanvas.height,
                 size: Math.random() * 8 + 4,
