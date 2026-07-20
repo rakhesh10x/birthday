@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Hacker Birthday Surprise - CHANDANA</title>
+    <style>
+        :root {
+            --bg-color: #080811;
+            --terminal-bg: rgba(15, 15, 28, 0.88);
+            --neon-pink: #ff007f;
+            --neon-cyan: #00f3ff;
+            --neon-gold: #ffd700;
+            --neon-green: #39ff14;
+            --neon-purple: #bd00ff;
+            --text-white: #ffffff;
+            --font-mono: 'Fira Code', 'Courier New', Courier, monospace;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-white);
+            font-family: var(--font-mono);
+            min-height: 100vh;
+            overflow-x: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+        }
+
+        /* Matrix Canvas Background */
+        #matrix-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 1;
+            opacity: 0.35;
+            pointer-events: none;
+        }
+
+        /* Terminal Window Container */
+        .terminal-container {
+            position: relative;
+            z-index: 10;
+            width: 92%;
+            max-width: 680px;
+            margin: 20px auto;
+            background: var(--terminal-bg);
+            border: 2px solid var(--neon-cyan);
+            border-radius: 12px;
+            box-shadow: 0 0 25px rgba(0, 243, 255, 0.3), inset 0 0 15px rgba(0, 243, 255, 0.1);
+            backdrop-filter: blur(10px);
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        /* Terminal Window Header */
+        .terminal-header {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid rgba(0, 243, 255, 0.2);
+        }
+
+        .window-dots {
+            display: flex;
+            gap: 8px;
+        }
+
+        .dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+        }
+
+        .dot-red { background: #ff5f56; }
+        .dot-yellow { background: #ffbd2e; }
+        .dot-green { background: #27c93f; }
+
+        .terminal-title {
+            font-size: 0.85rem;
+            color: var(--neon-cyan);
+            letter-spacing: 1px;
+            font-weight: bold;
+            text-align: center;
+        }
+
+        /* Terminal Body Content */
+        .terminal-body {
+            padding: 20px;
+            font-size: 0.92rem;
+            line-height: 1.6;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        /* Start Overlay Button */
+        #start-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100vw; height: 100vh;
+            background: rgba(8, 8, 17, 0.95);
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .start-btn {
+            background: linear-gradient(135deg, var(--neon-pink), var(--neon-purple));
+            color: #fff;
+            font-family: var(--font-mono);
+            font-size: 1.2rem;
+            font-weight: bold;
+            padding: 16px 36px;
+            border: none;
+            border-radius: 30px;
+            cursor: pointer;
+            box-shadow: 0 0 20px var(--neon-pink);
+            animation: pulse 1.8s infinite;
+            margin-top: 25px;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); box-shadow: 0 0 15px var(--neon-pink); }
+            50% { transform: scale(1.06); box-shadow: 0 0 35px var(--neon-pink), 0 0 15px var(--neon-cyan); }
+            100% { transform: scale(1); box-shadow: 0 0 15px var(--neon-pink); }
+        }
+
+        /* Progress Bar Styling */
+        .progress-wrapper {
+            margin: 12px 0;
+        }
+
+        .progress-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 4px;
+            color: var(--text-white);
+        }
+
+        .progress-track {
+            height: 16px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            overflow: hidden;
+            border: 1px solid rgba(0, 243, 255, 0.3);
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--neon-cyan), var(--neon-pink));
+            box-shadow: 0 0 10px var(--neon-pink);
+            transition: width 0.1s linear;
+        }
+
+        /* Diagnostic List */
+        .verdict-item {
+            display: flex;
+            justify-content: space-between;
+            margin: 8px 0;
+            padding: 6px 10px;
+            background: rgba(255, 255, 255, 0.03);
+            border-left: 3px solid var(--neon-green);
+            border-radius: 4px;
+        }
+
+        .verdict-check { color: var(--neon-green); font-weight: bold; }
+        .verdict-status { color: var(--neon-gold); font-weight: bold; }
+
+        /* ASCII Cake Styling */
+        .cake-container {
+            text-align: center;
+            margin: 20px 0;
+            white-space: pre;
+            font-size: 0.85rem;
+            line-height: 1.25;
+            color: var(--neon-pink);
+            filter: drop-shadow(0 0 8px var(--neon-pink));
+        }
+
+        .flame {
+            color: var(--neon-gold);
+            animation: flicker 0.2s infinite alternate;
+            display: inline-block;
+        }
+
+        @keyframes flicker {
+            0% { opacity: 0.8; transform: scale(0.95); }
+            100% { opacity: 1; transform: scale(1.15); color: #ff4500; }
+        }
+
+        .blow-btn {
+            background: linear-gradient(135deg, var(--neon-gold), #ff8c00);
+            color: #000;
+            font-family: var(--font-mono);
+            font-size: 1rem;
+            font-weight: bold;
+            padding: 12px 28px;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            box-shadow: 0 0 15px var(--neon-gold);
+            margin: 15px auto 5px;
+            display: block;
+        }
+
+        /* Birthday Card Frame */
+        .card-frame {
+            border: 2px solid var(--neon-gold);
+            border-radius: 12px;
+            padding: 24px 16px;
+            background: rgba(255, 215, 0, 0.04);
+            box-shadow: 0 0 20px rgba(255, 215, 0, 0.2);
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .card-title {
+            color: var(--neon-gold);
+            font-size: 1.1rem;
+            font-weight: bold;
+            margin-bottom: 15px;
+            text-shadow: 0 0 10px var(--neon-gold);
+        }
+
+        .card-body {
+            color: #ffffff;
+            font-size: 0.95rem;
+            line-height: 1.8;
+        }
+
+        /* Final Banner */
+        .final-banner {
+            background: linear-gradient(90deg, var(--neon-pink), var(--neon-purple));
+            color: #fff;
+            padding: 12px;
+            border-radius: 8px;
+            text-align: center;
+            font-weight: bold;
+            font-size: 1rem;
+            box-shadow: 0 0 20px var(--neon-pink);
+            margin-top: 20px;
+        }
+
+        /* Canvas Confetti */
+        #confetti-canvas {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100vw; height: 100vh;
+            pointer-events: none;
+            z-index: 99;
+        }
+
+        @media (max-width: 480px) {
+            .terminal-container { width: 95%; margin: 10px auto; }
+            .terminal-body { padding: 14px; font-size: 0.85rem; }
+            .cake-container { font-size: 0.7rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="matrix-canvas"></canvas>
+    <canvas id="confetti-canvas"></canvas>
+
+    <!-- Tap to Start Overlay (Resolves Web Audio Policy) -->
+    <div id="start-overlay">
+        <h1 style="color: var(--neon-cyan); font-size: 1.6rem; margin-bottom: 10px; text-shadow: 0 0 15px var(--neon-cyan);">
+            ⚡ NEURAL SURPRISE GATEWAY ⚡
+        </h1>
+        <p style="color: #aaa; max-width: 320px; line-height: 1.5;">
+            Classified Payload for <span style="color: var(--neon-gold); font-weight: bold;">CHANDANA</span> detected.
+        </p>
+        <button class="start-btn" onclick="startSurprise()">
+            🚀 LAUNCH SURPRISE
+        </button>
+    </div>
+
+    <!-- Main Terminal Window -->
+    <div class="terminal-container">
+        <div class="terminal-header">
+            <div class="window-dots">
+                <div class="dot dot-red"></div>
+                <div class="dot dot-yellow"></div>
+                <div class="dot dot-green"></div>
+            </div>
+            <div class="terminal-title">CYBERNETIC_KERNEL v10.4</div>
+            <div style="width: 40px;"></div>
+        </div>
+
+        <div class="terminal-body" id="terminal-content">
+            <!-- Dynamic Terminal Content Appears Here -->
+        </div>
+    </div>
+
+    <script>
+        // Matrix Rain Canvas Setup
+        const matrixCanvas = document.getElementById('matrix-canvas');
+        const mCtx = matrixCanvas.getContext('2d');
+        let width = matrixCanvas.width = window.innerWidth;
+        let height = matrixCanvas.height = window.innerHeight;
+
+        window.addEventListener('resize', () => {
+            width = matrixCanvas.width = window.innerWidth;
+            height = matrixCanvas.height = window.innerHeight;
+        });
+
+        const chars = "01CHANDANA01HAPPY01BIRTHDAY01✨🎂🎉💖⭐";
+        const fontSize = 14;
+        const columns = Math.floor(width / fontSize);
+        const drops = Array(columns).fill(1);
+
+        function drawMatrix() {
+            mCtx.fillStyle = 'rgba(8, 8, 17, 0.1)';
+            mCtx.fillRect(0, 0, width, height);
+            mCtx.fillStyle = '#00f3ff';
+            mCtx.font = fontSize + 'px monospace';
+
+            for (let i = 0; i < drops.length; i++) {
+                const text = chars.charAt(Math.floor(Math.random() * chars.length));
+                mCtx.fillText(text, i * fontSize, drops[i] * fontSize);
+                if (drops[i] * fontSize > height && Math.random() > 0.975) {
+                    drops[i] = 0;
+                }
+                drops[i]++;
+            }
+        }
+        setInterval(drawMatrix, 40);
+
+        // Web Audio Synthesizer (Happy Birthday Tune)
+        let audioCtx;
+        function playTune() {
+            try {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                const notes = [
+                    {f: 264, d: 0.3}, {f: 264, d: 0.3}, {f: 297, d: 0.6}, {f: 264, d: 0.6}, {f: 352, d: 0.6}, {f: 330, d: 1.2},
+                    {f: 264, d: 0.3}, {f: 264, d: 0.3}, {f: 297, d: 0.6}, {f: 264, d: 0.6}, {f: 396, d: 0.6}, {f: 352, d: 1.2},
+                    {f: 264, d: 0.3}, {f: 264, d: 0.3}, {f: 528, d: 0.6}, {f: 440, d: 0.6}, {f: 352, d: 0.6}, {f: 330, d: 0.6}, {f: 297, d: 0.9},
+                    {f: 466, d: 0.3}, {f: 466, d: 0.3}, {f: 440, d: 0.6}, {f: 352, d: 0.6}, {f: 396, d: 0.6}, {f: 352, d: 1.2}
+                ];
+
+                let time = audioCtx.currentTime + 0.2;
+                notes.forEach(note => {
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(note.f, time);
+                    gain.gain.setValueAtTime(0.15, time);
+                    gain.gain.exponentialRampToValueAtTime(0.001, time + note.d * 0.9);
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start(time);
+                    osc.stop(time + note.d);
+                    time += note.d * 0.95;
+                });
+            } catch(e) { console.log(e); }
+        }
+
+        // Terminal Controller & Steps
+        const term = document.getElementById('terminal-content');
+
+        function sleep(ms) { return new Promise(resolve => setTimeout(resolve, ms)); }
+
+        async function typeText(text, color = 'var(--text-white)', delay = 25) {
+            const p = document.createElement('div');
+            p.style.color = color;
+            p.style.marginBottom = '6px';
+            term.appendChild(p);
+
+            for (let char of text) {
+                p.innerHTML += char;
+                term.scrollTop = term.scrollHeight;
+                await sleep(delay);
+            }
+        }
+
+        async function runProgressBar(label, duration = 1800) {
+            const wrapper = document.createElement('div');
+            wrapper.className = 'progress-wrapper';
+            wrapper.innerHTML = `
+                <div class="progress-label">
+                    <span>» ${label}</span>
+                    <span class="p-val">0%</span>
+                </div>
+                <div class="progress-track">
+                    <div class="progress-fill"></div>
+                </div>
+            `;
+            term.appendChild(wrapper);
+            term.scrollTop = term.scrollHeight;
+
+            const fill = wrapper.querySelector('.progress-fill');
+            const pVal = wrapper.querySelector('.p-val');
+            
+            const steps = 30;
+            for (let i = 0; i <= steps; i++) {
+                const percent = Math.round((i / steps) * 100);
+                fill.style.width = percent + '%';
+                pVal.innerText = percent + '%';
+                await sleep(duration / steps);
+            }
+        }
+
+        async function startSurprise() {
+            document.getElementById('start-overlay').style.display = 'none';
+
+            await typeText(">> [SYS_INIT] Connecting to Secure Neural Gateway...", "var(--neon-cyan)");
+            await typeText(">> [SYS_INIT] Bypassing boring reality protocols...", "var(--neon-cyan)");
+            await typeText(">> [SYS_INIT] Loading target profile...", "var(--neon-cyan)");
+            await sleep(400);
+
+            await typeText("\n>> TARGET DETECTED: CHANDANA", "var(--neon-gold)");
+            await sleep(400);
+
+            await runProgressBar("Scanning memories...", 1600);
+            await runProgressBar("Checking friendship status...", 1400);
+            await runProgressBar("Verifying birthday...", 1800);
+
+            await sleep(300);
+            term.innerHTML += `<div style="margin: 15px 0 8px; font-weight: bold; color: var(--neon-cyan);">[ ANALYSIS REPORT & VERDICTS ]</div>`;
+
+            const verdicts = [
+                { title: "✓ Kindness detected", status: "OVERFLOW_ERROR (Pure Gold Heart)" },
+                { title: "✓ Smile level", status: "100% [MAXIMUM RADIANCE]" },
+                { title: "✓ Best Friend", status: "Verified (Lifetime VIP Status)" },
+                { title: "✓ Happiness Module", status: "Activated [PERMANENT MODE]" }
+            ];
+
+            for (let v of verdicts) {
+                const item = document.createElement('div');
+                item.className = 'verdict-item';
+                item.innerHTML = `<span class="verdict-check">${v.title}</span><span class="verdict-status">${v.status}</span>`;
+                term.appendChild(item);
+                term.scrollTop = term.scrollHeight;
+                await sleep(400);
+            }
+
+            await sleep(800);
+            await typeText("\n>> ALL CHECKS PASSED! UNLOCKING SPECIAL PAYLOAD...", "var(--neon-green)");
+            await sleep(1000);
+
+            showCakeScene();
+        }
+
+        function showCakeScene() {
+            term.innerHTML = '';
+            
+            const cakeBox = document.createElement('div');
+            cakeBox.className = 'cake-container';
+            cakeBox.id = 'cake-box';
+            cakeBox.innerHTML = `
+      <span class="flame">★</span>  <span class="flame">♠</span>  <span class="flame">♦</span>  <span class="flame">★</span>  <span class="flame">♠</span>  <span class="flame">♦</span>  <span class="flame">★</span>
+      │  │  │  │  │  │  │
+     ┌┴──┴──┴──┴──┴──┴──┴┐
+     │  HAPPY BIRTHDAY!  │
+    ┌┴───────────────────┴┐
+    │ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ │
+   ┌┴─────────────────────┴┐
+   │ ★    CHANDANA     ★   │
+   └───────────────────────┘`;
+            
+            term.appendChild(cakeBox);
+
+            const blowBtn = document.createElement('button');
+            blowBtn.className = 'blow-btn';
+            blowBtn.innerText = '💨 Tap to Blow Out Candles!';
+            blowBtn.onclick = () => blowOutCandles(blowBtn);
+            term.appendChild(blowBtn);
+        }
+
+        function blowOutCandles(btn) {
+            btn.style.display = 'none';
+            document.querySelectorAll('.flame').forEach(el => {
+                el.className = '';
+                el.innerText = '(~)';
+                el.style.color = '#888';
+            });
+
+            setTimeout(() => {
+                showFinalMessageCard();
+            }, 1200);
+        }
+
+        function showFinalMessageCard() {
+            term.innerHTML = '';
+            playTune();
+            launchConfetti();
+
+            const card = document.createElement('div');
+            card.className = 'card-frame';
+            card.innerHTML = `
+                <div class="card-title">✨ SPECIAL BIRTHDAY MESSAGE FOR CHANDANA ✨</div>
+                <div class="card-body">
+                    <p style="font-size: 1.1rem; color: var(--neon-gold); font-weight: bold; margin-bottom: 10px;">Happy Birthday, CHANDANA!</p>
+                    <p>Thank you for being such an amazing friend.</p>
+                    <p>I hope this year brings you happiness, success, good health, and countless beautiful memories.</p>
+                    <br>
+                    <p style="color: var(--neon-cyan); font-weight: bold;">Never stop smiling.</p>
+                    <p style="color: var(--neon-pink); font-weight: bold;">Have an unforgettable birthday!</p>
+                </div>
+            `;
+            term.appendChild(card);
+
+            const banner = document.createElement('div');
+            banner.className = 'final-banner';
+            banner.innerText = 'SYSTEM STATUS: FRIENDSHIP FOREVER ❤️';
+            term.appendChild(banner);
+            term.scrollTop = term.scrollHeight;
+        }
+
+        // Canvas Confetti
+        function launchConfetti() {
+            const cCanvas = document.getElementById('confetti-canvas');
+            const ctx = cCanvas.getContext('2d');
+            cCanvas.width = window.innerWidth;
+            cCanvas.height = window.innerHeight;
+
+            const particles = Array.from({length: 80}, () => ({
+                x: Math.random() * cCanvas.width,
+                y: Math.random() * cCanvas.height - cCanvas.height,
+                size: Math.random() * 8 + 4,
+                color: ['#ff007f', '#00f3ff', '#ffd700', '#39ff14', '#bd00ff'][Math.floor(Math.random() * 5)],
+                speedY: Math.random() * 3 + 2,
+                speedX: Math.random() * 2 - 1
+            }));
+
+            function animate() {
+                ctx.clearRect(0, 0, cCanvas.width, cCanvas.height);
+                particles.forEach(p => {
+                    ctx.fillStyle = p.color;
+                    ctx.fillRect(p.x, p.y, p.size, p.size);
+                    p.y += p.speedY;
+                    p.x += p.speedX;
+                    if (p.y > cCanvas.height) p.y = -10;
+                });
+                requestAnimationFrame(animate);
+            }
+            animate();
+        }
+    </script>
+</body>
+</html>
